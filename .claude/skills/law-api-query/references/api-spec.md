@@ -66,11 +66,11 @@
 ## 실호출 예시
 ```
 # 판례 목록
-https://www.law.go.kr/DRF/lawSearch.do?OC=algo1744&target=prec&type=JSON&query=유치권+경매&display=10
+https://www.law.go.kr/DRF/lawSearch.do?OC=<등록_OC>&target=prec&type=JSON&query=유치권+경매&display=10
 # 법령 본문(도정법 제39조 = 조합원 자격)
-https://www.law.go.kr/DRF/lawService.do?OC=algo1744&target=law&type=JSON&MST=284065&JO=003900
+https://www.law.go.kr/DRF/lawService.do?OC=<등록_OC>&target=law&type=JSON&MST=284065&JO=003900
 # 법령해석례
-https://www.law.go.kr/DRF/lawSearch.do?OC=algo1744&target=expc&type=JSON&query=재건축+현금청산
+https://www.law.go.kr/DRF/lawSearch.do?OC=<등록_OC>&target=expc&type=JSON&query=재건축+현금청산
 ```
 
 ## 주의사항
