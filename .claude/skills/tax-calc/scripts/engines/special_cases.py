@@ -48,7 +48,12 @@ def check_basic_requirements(cg, rules):
 
 
 def check_temporary_2house(cg, rules):
-    """일시적 2주택 (시행령 §155①): 1-3 요건 + §18항 기한 도과 용서 사유."""
+    """일시적 2주택 (시행령 §155①): 1-3 요건 + §18항 기한 도과 용서 사유.
+
+    추가 입력(special_case, 2026.8.4 이후 신규 취득이면 필수):
+      both_regulated_at_new_acquisition: bool — 신규 취득일 현재 두 주택 모두 조정대상지역
+      contract_before_rule: bool — 2026.8.3 이전 또는 조정지역 공고일 이전 계약·계약금 지급 입증 → 3년
+    """
     t2 = rules["temporary_2house"]
     sc = cg.get("special_case", {})
     warnings = []
@@ -76,16 +81,24 @@ def check_temporary_2house(cg, rules):
                         "종전주택 취득({}) 후 1년 미경과 시점에 신규주택 취득({}) — §154①1호·2호가목·3호 예외 비해당 전제".format(prior_acq, new_acq),
                         [t2["basis"]])
 
-    # 요건 2: 신규주택 취득일부터 3년 이내 종전주택 양도 (§18항 사유 시 용서)
-    deadline = add_years(new_acq, t2["disposal_years"])
+    # 요건 2: 신규주택 취득일부터 3년(신규 취득일 현재 두 주택 모두 조정지역이면 2년) 이내 종전주택 양도
+    tr = rules["temporary_2house_regulated"]
+    years = t2["disposal_years"]
+    if new_acq >= parse_date(tr["new_acquired_from"]) and trf >= parse_date(tr["transfer_from"]):
+        both = sc.get("both_regulated_at_new_acquisition")
+        if both and not sc.get("contract_before_rule"):
+            years = tr["disposal_years"]
+        elif both is None:
+            warnings.append("신규주택 취득일 현재 종전·신규주택이 모두 조정대상지역이면 처분기한은 3년이 아니라 2년(영 §155① 개정, 2026.8.4 이후 취득분) — both_regulated_at_new_acquisition 미입력, 3년으로 계산했다.")
+    deadline = add_years(new_acq, years)
     if trf > deadline:
         reason18 = sc.get("para18_reason")
         if reason18 in t2["para18_reasons"]:
-            warnings.append("3년 기한({}) 도과했으나 §155⑱ 사유({})로 특례 유지 — '3년이 되는 날 현재' 사유 존재 증빙 필요(경매신청 접수증 등).".format(deadline, reason18))
+            warnings.append("{}년 기한({}) 도과했으나 §155⑱ 사유({})로 특례 유지 — 기한이 되는 날 현재 사유 존재 증빙 필요(경매신청 접수증 등).".format(years, deadline, reason18))
         else:
             return _verdict(False,
-                            "신규주택 취득일부터 3년({}) 내 미양도. §155⑱ 사유는 한정열거(경매신청·공매진행·캠코 매각의뢰·현금청산/수용 소송) — '안 팔려서'는 사유 아님".format(deadline),
-                            [t2["basis"]])
+                            "신규주택 취득일부터 {}년({}) 내 미양도. §155⑱ 사유는 한정열거(경매신청·공매진행·캠코 매각의뢰·현금청산/수용 소송) — '안 팔려서'는 사유 아님".format(years, deadline),
+                            [tr["basis"] if years == tr["disposal_years"] else t2["basis"]])
 
     # 요건 3: 종전주택 자체의 기본요건 (보유2년 + 조정지역 취득 시 거주2년)
     basic = check_basic_requirements(cg, rules)
@@ -97,7 +110,7 @@ def check_temporary_2house(cg, rules):
     if trf < parse_date(t2["old_law_watch_before"]):
         warnings.append("양도일이 2023-02-28(3년 완화 개정) 이전 — 구법(조정지역 1~2년+전입요건) 적용 가능성. 적용례 부칙 미검증이므로 수동 확인 필수(wiki/tax/10).")
 
-    v = _verdict(True, "일시적 2주택 요건 충족(1년 경과 취득 + 3년 내 종전주택 양도 + 기본요건)", [t2["basis"]])
+    v = _verdict(True, "일시적 2주택 요건 충족(1년 경과 취득 + {}년 내 종전주택 양도 + 기본요건)".format(years), [t2["basis"]])
     v["warnings"] = warnings
     return v
 

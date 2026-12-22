@@ -11,6 +11,8 @@
   household_house_count: int — 양도 당시 세대 주택수(양도주택 포함, 입주권·분양권 포함)
   unregistered: bool — 미등기양도
   pre_approval_gain: int|null — 입주권: 관리처분인가 전 양도차익(장특공 대상 구분)
+  filing_date: "YYYY-MM-DD"|null — 2026.5.10~12.31 양도 중과주택의 신고일(2027.1.1 이후면 완화세율)
+  related_party: bool / joint_with_spouse: bool / share_ratio: float — 10년 거주 기본공제·공제한도 안분
   special_case: {type, ...} — special_cases.py 참조
 """
 from .common import Result, load_rules, parse_date, full_years_between, progressive_quick, fmt_won, track_rule
@@ -31,6 +33,41 @@ def _ltsd_rate_table2(rules, holding, residence):
     res_rate = min(residence * lt["table2_reside"]["per_year"], lt["table2_reside"]["cap"]) \
         if residence >= lt["table2_reside"]["min_years"] else 0.0
     return hold_rate + res_rate
+
+
+def _residence_rate(rd, year, holding, residence, one_house):
+    """2028년 이후 양도 주택의 장기거주 소득공제율 (§95②). (공제율, 표 이름, 한도액)."""
+    y = rd["2028"] if year == 2028 else rd["2029"]
+    lived = residence if residence >= rd["min_residence_years"] else 0
+    name = "table2" if one_house and lived else "table1"
+    t = y[name]
+    if holding < rd["min_holding_years"]:
+        return 0.0, name, y["cap_amount"]
+    h = min(holding * t["hold_per_year"], t["hold_cap"])
+    r = min(lived * t["reside_per_year"], t["reside_cap"])
+    return (h + r if t["mode"] == "sum" else max(h, r)), name, y["cap_amount"]
+
+
+def _surcharge(cg, rules, trf_d, holding, res):
+    """다주택 중과 가산세율과 근거 — 2027·2028년 한시 완화, 2026년 양도분 신고시점 특례."""
+    hv, rl = rules["heavy"], rules["heavy_relief"]
+    key = "surcharge_2house" if cg["household_house_count"] == 2 else "surcharge_3plus"
+    if trf_d is None or holding < rl["assumed_min_holding_years"]:
+        return hv[key], hv["basis"], "원칙 세율"
+    for p in rl["periods"]:
+        if parse_date(p["from"]) <= trf_d <= parse_date(p["to"]):
+            res.warn("다주택 중과 완화 대상 주택(보유기간 등)은 대통령령 위임 — 시행령 공포 후 확정. 보유 2년 이상으로 가정했다.")
+            track_rule(res, rl)
+            return p[key], rl["basis"], "{}년 양도 한시 완화".format(trf_d.year)
+    s = rl["sale_2026"]
+    if parse_date(s["from"]) <= trf_d <= parse_date(s["to"]):
+        filed = parse_date(cg.get("filing_date"))
+        if filed and filed >= parse_date(s["filing_from"]):
+            track_rule(res, rl)
+            return s[key], rl["basis"], "2026년 양도·2027.1.1 이후 신고 완화"
+        res.warn("이 양도는 {} 이후 예정·확정신고하면 중과 가산이 +{:.0f}%p로 낮아진다(부칙 §14②) — filing_date 확인, 예정신고기한 경과 가산세와 비교 필요.".format(
+            s["filing_from"], s[key] * 100))
+    return hv[key], hv["basis"], "유예 종료(2026-05-10 이후 양도분)"
 
 
 def calculate(facts):
@@ -98,9 +135,9 @@ def calculate(facts):
                          "2026-05-09까지 양도분 + 보유 2년 이상 (시행령 §167의3①12호의2)")
             else:
                 heavy_applied = True
-                surcharge = hv["surcharge_2house"] if cg["household_house_count"] == 2 else hv["surcharge_3plus"]
-                res.step("③-0 다주택 중과", "+{}%p 가산·장특공 배제".format(int(surcharge * 100)), hv["basis"],
-                         "유예 종료(2026-05-10 이후 양도분) — 조정지역 {}주택".format(cg["household_house_count"]))
+                surcharge, sur_basis, why = _surcharge(cg, rules, trf_d, holding, res)
+                res.step("③-0 다주택 중과", "+{:.0f}%p 가산·장특공 배제".format(surcharge * 100), sur_basis,
+                         "{} — 조정지역 {}주택".format(why, cg["household_house_count"]))
                 if trf_d and trf_d <= parse_date(hv["grace_watch_until"]):
                     res.warn("토지거래허가·매매계약 관련 경과조치(최장 2026-11-09)에 해당하면 중과 배제 가능 — 시행령 §167의3①12호의2 나·다목 확인 필요(wiki/tax/11).")
         track_rule(res, hv)
@@ -109,6 +146,9 @@ def calculate(facts):
     lt = rules["ltsd"]
     ltsd_rate = 0.0
     ltsd_base = taxable_gain
+    ltsd_cap = None
+    rd = rules["residence_deduction"]
+    residence_law = trf_d is not None and trf_d >= parse_date(rd["from"])
     if cg.get("unregistered"):
         res.step("③-2 장기보유특별공제", "배제", rules["unregistered"]["basis"], "미등기양도자산")
         track_rule(res, rules["unregistered"])
@@ -124,9 +164,21 @@ def calculate(facts):
             res.warn("입주권 장특공: 관리처분인가 전/후 양도차익 구분 자료가 없어 공제를 0으로 처리 — 세액이 과대계상될 수 있다. 인가 전 차익을 확인해 재계산 권장.")
         else:
             ltsd_base = min(int(pre_gain), taxable_gain)
-            ltsd_rate = _ltsd_rate_table1(rules, holding)
+            if residence_law:  # 2028~ 종전주택도 거주기간 기준 (§95②)
+                ltsd_rate, _, ltsd_cap = _residence_rate(rd, trf_d.year, holding, residence, False)
+                track_rule(res, rd)
+            else:
+                ltsd_rate = _ltsd_rate_table1(rules, holding)
             res.step("③-2 장특공(입주권·인가 전 차익분)", "{:.0f}%".format(ltsd_rate * 100), lt["basis"],
                      "표1 — 인가 전 차익 {}에만 적용".format(fmt_won(ltsd_base)))
+    elif residence_law and asset == "HOUSE":
+        one = exempt or cg.get("household_house_count", 1) == 1
+        ltsd_rate, tbl, ltsd_cap = _residence_rate(rd, trf_d.year, holding, residence, one)
+        track_rule(res, rd)
+        res.step("③-2 장기거주 소득공제({})".format("표2" if tbl == "table2" else "표1"),
+                 "{:.0f}%".format(ltsd_rate * 100), rd["basis"],
+                 "보유 {}년·거주 {}년 — 2028년부터 거주 중심(종전 장특공 폐지)".format(holding, residence))
+        res.warn("장기거주 소득공제의 1세대1주택 범위·부득이한 비거주 인정(최대 4년)은 시행령 공포 후 확정.")
     elif holding >= lt["table1"]["min_years"]:
         if exempt or (cg.get("household_house_count", 1) == 1):
             if residence >= lt["table2_requires_residence_years"]:
@@ -146,10 +198,27 @@ def calculate(facts):
     track_rule(res, lt)
 
     ltsd_amount = int(ltsd_base * ltsd_rate)
+    if ltsd_cap is not None:
+        # 한도는 §95② 공제액에 먼저 걸고, 그 뒤 12억 초과분으로 안분한다(영 §160①2호 문언)
+        over = (tp - threshold) / tp if exempt else 1.0
+        ltsd_cap = int(round(ltsd_cap * cg.get("share_ratio", 1.0) * over))
+        if ltsd_amount > ltsd_cap:
+            ltsd_amount = ltsd_cap
+            if over < 1:
+                res.warn("고가주택 공제 한도를 12억 초과분 안분 전에 적용했다(현행 영 §160① 문언) — 반대 순서면 세액이 줄어든다. 2028년용 시행령 공포 후 확정.")
+            res.step("③-3 공제 한도", fmt_won(ltsd_cap), rd["basis"], "§95⑤ 연간·주택별 한도(공유는 지분 안분)")
     income = taxable_gain - ltsd_amount
     bd = rules["basic_deduction"]
     deduction = 0 if cg.get("unregistered") else bd["amount"]
     track_rule(res, bd)
+    lb = rules["long_residence_basic_deduction"]
+    if (exempt and trf_d is not None and trf_d >= parse_date(lb["from"])
+            and residence >= lb["min_residence_years"] and tp <= lb["price_cap"]
+            and not cg.get("related_party")):
+        deduction = lb["amount"]
+        if not cg.get("joint_with_spouse"):
+            deduction = max(int(deduction * cg.get("share_ratio", 1.0)), bd["amount"])
+        track_rule(res, lb)
     base = max(income - deduction, 0)
     res.step("④ 과세표준", fmt_won(base), bd["basis"],
              "양도소득금액 {} − 기본공제 {} (연 1회)".format(fmt_won(income), fmt_won(deduction)))
@@ -169,9 +238,10 @@ def calculate(facts):
         tax_prog, applied_rate = progressive_quick(base, br["table"], surcharge)
         label = "기본누진 {:.0f}%".format(applied_rate * 100) + ("(중과 +{}%p 포함)".format(int(surcharge * 100)) if surcharge else "")
         candidates.append((tax_prog, label, br["basis"] + (" · " + hv["basis"] if surcharge else "")))
-        if asset in ("HOUSE", "ASSOCIATION_RIGHT") and holding < 2:
+        if holding < 2:
             track_rule(res, st)
-            rate = st["house_under_1y"] if holding < 1 else st["house_1_to_2y"]
+            kind = "house" if asset in ("HOUSE", "ASSOCIATION_RIGHT") else "other"
+            rate = st[kind + "_under_1y"] if holding < 1 else st[kind + "_1_to_2y"]
             candidates.append((int(base * rate), "단기 {}%".format(int(rate * 100)), st["basis"]))
 
     tax, rate_label, rate_basis = max(candidates, key=lambda c: c[0])

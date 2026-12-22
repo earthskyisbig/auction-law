@@ -105,6 +105,7 @@ def print_report(res):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows cp949 콘솔에서 −·⚠ 출력 시 죽는 문제 방지
     ap = argparse.ArgumentParser(description="부동산 세액 확정 계산기")
     ap.add_argument("--input", help="사실관계 JSON 파일 경로 (미지정 시 stdin)")
     ap.add_argument("--tax", choices=list(ENGINES.keys()) + ["all"], default="all")

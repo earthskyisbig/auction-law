@@ -48,50 +48,53 @@ law.go.kr 조문·판례(및 조세심판원 결정) 원문 근거로 미리 조
 | 24 | 부동산 인도 강제집행 절차 | 명도절차 | [24-budongsan-indojipaeng.md](auction/24-budongsan-indojipaeng.md) | 완료 | 2026-08-10 |
 | 25 | 유체동산(이삿짐) 처리 절차 | 명도절차 | [25-yuchedongsan-cheori.md](auction/25-yuchedongsan-cheori.md) | 완료 | 2026-08-10 |
 | 26 | 상가건물 임대차보호법상 경매 시 임차권 소멸/인수 | 명도절차 | [26-sangga-imdaeeup-somyeol.md](auction/26-sangga-imdaeeup-somyeol.md) | 완료 | 2026-08-10 |
-| 27 | 위반건축물과 이행강제금 (낙찰자 부담 구조·가중 제외·75% 감경·무기한 반복 + **별표15 요율표·시가표준액 산정체계·두 트랙 계산예시**) | 위반건축물 | [27-wiban-ihaenggangjegeum.md](auction/27-wiban-ihaenggangjegeum.md) | 완료 (citation-verifier PASS, **수치 전건 검증**) | 2026-09-27 |
-| 28 | **특정건축물 정리에 관한 특별조치법 — 양성화** (2026.12.17 시행·18개월 한시법) | 위반건축물 | [28-teukjo-beop-yangseonghwa.md](auction/28-teukjo-beop-yangseonghwa.md) | 완료 (citation-verifier PASS) **⚠시행 전·시행령 미제정(§4 신고기간 미정) — 3개월 주기 재검증** · **+10절 국토부 업무처리 가이드(2026.06 초안) 운용 기준·문답 26개·가이드↔법문 충돌표** | 2026-09-26 |
+| 27 | 위반건축물과 이행강제금 (낙찰자 부담 구조·가중 제외·75% 감경·무기한 반복 + **별표15 요율표·시가표준액 산정체계·두 트랙 계산예시**) | 위반건축물 | [27-wiban-ihaenggangjegeum.md](auction/27-wiban-ihaenggangjegeum.md) | 완료 (citation-verifier PASS, **수치 전건 검증**) | 2026-12-22 |
+| 28 | **특정건축물 정리에 관한 특별조치법 — 양성화** (2026.12.17 시행·18개월 한시법) | 위반건축물 | [28-teukjo-beop-yangseonghwa.md](auction/28-teukjo-beop-yangseonghwa.md) | 완료 (citation-verifier PASS) **시행 중 — 시행령 제36922호, 신고기간 2026.12.17.~2028.6.16.** · **+10절 국토부 업무처리 가이드(2026.06 초안) 운용 기준·문답 26개·가이드↔법문 충돌표** | 2026-12-22 |
 | 29 | 위반건축물의 철거(행정대집행) 리스크 — 합법화 가능성이 분기점 | 위반건축물 | [29-cheolgeo-daejiphaeng.md](auction/29-cheolgeo-daejiphaeng.md) | 완료 (citation-verifier PASS, 2022두35008 반대 흐름 반영) | 2026-09-18 |
-| 30 | 토지거래허가구역 실거주 의무(무주택자도 2년·임대 시 7% 이행강제금)와 **경매·공매 취득 예외**(법 §14②2호·영 §11③12·16호) — 세금·대출 조건은 예외 없음 | 절차·매각 / 규제지역 | [30-toheo-silgeoju-gyeongmae-yeoe.md](auction/30-toheo-silgeoju-gyeongmae-yeoe.md) | 완료 (조문 원문 직접 조회, citation-verifier 미실행) **⚠10·15 토허 2026-12-31 만료 — 3개월 재검증** | 2026-10-30 |
+| 30 | 토지거래허가구역 실거주 의무(무주택자도 2년·임대 시 7% 이행강제금)와 **경매·공매 취득 예외**(법 §14②2호·영 §11③12·16호) — 세금·대출 조건은 예외 없음 | 절차·매각 / 규제지역 | [30-toheo-silgeoju-gyeongmae-yeoe.md](auction/30-toheo-silgeoju-gyeongmae-yeoe.md) | 완료 (조문 원문 직접 조회, 2026-12-22 갱신분 독립 검증) **10·15 토허 2027.6.30.까지 재지정 — 만료 전 재검증** | 2026-12-22 |
 
 ## 경매 3차 확장 후보 (아직 조사 안 함)
 대위변제로 인한 권리관계 변동, 예고등기(폐지 전 물건 잔존 이슈), 구분소유적 공유(집합건물 대지권 미등기),
 법정지상권 있는 건물의 지료 산정. — 필요 시 요청하면 같은 형식으로 추가 조사.
 
 ### 추적 필요 (기한 있음)
-- **#28 특조법**: 시행일 **2026.12.17** 전에 **시행령 제정 여부·§4 신고기간**을 반드시 재조회할 것. 유효기간은 시행일부터 18개월(약 2028.6.16.경)이며, 만료 전 **신고 접수**가 기준이다.
+- **#28 특조법**: 시행령 확정(2026-12-22 반영). 남은 것은 지자체의 상습재해·환경정비구역 지정, 면적·주차 조례, 국토부 가이드 확정본. **신고 마감 2028.6.16.**
 - **#27 건물신축가격기준액 고시**: 행안부고시 제2025-82호는 **시행 2026.6.1**이며 매년 갱신된다. 연도가 바뀌면 기준액(현 주거용 860,000원/㎡)을 재확인할 것.
 - **#27 시가표준액 훈령**: 행안부 훈령 제417호(시행 2026.1.1) 별표 4~7도 개정 주기가 있다.
 - **#27 건축법 §22의2 사후관리 조사**(2027.2.12 시행): 대상 건축물 범위가 시행령 위임 — 시행령 공포 시 반영.
-- **#30 토허 실거주·경매 예외**: 10·15 지정(서울 전역·경기 12곳)·서울시 강남3구·용산 연장분이 **2026-12-31 동시 만료** — 연말 재지정·해제 결과와 법률 제21900호(12.9 시행) 반영 후 재검증. 신탁공매 허가 여부(🟡)·대출 전입 조건(⚠ 행정지도)은 미확인.
+- **#30 토허 실거주·경매 예외**: 서울 전역·경기 12곳 **2027.6.30. 만료**(국토부 발표 확인, 공고문 번호 미확인). 서울시 지정 강남3구·용산 연장, 동탄·기흥·구리 별도 지정은 공고문 확인 필요. 신탁공매 허가 여부(🟡)·대출 전입 조건(⚠ 행정지도)은 미확인.
 - **8·13 노트 토허 개정**(부동산거래신고법 법률 제21900호, 2026.12.9 시행): §10①2호 단서 가·나목 대통령령 기준 공포 추적.
+- **세법 #22 후속(최우선)**: ① 2027년 소득세법·종부세법·조특법 **시행령**(중과 완화 대상 주택, 거주 인정 사유, 공정시장가액비율, 이주 감면 지역) ② **지방세법·지방세특례제한법** 공포(재산세 1주택 공정시장가액비율 2027년 연장 포함) → 공포 즉시 #5·#11·#22와 계산기(`auction-tax2/data/tax-rates.yaml`, `tax-calc/rules`)를 함께 고칠 것
+- **조례**: 서울 외 시·군·구 조례(건축·도시계획·주차)는 이번 점검에서 확인하지 않았다. 물건별로 확인할 것.
 - **원문 미확보 판례 2묶음(2026-09-27 3개월 점검)** — 결론 등재 보류: ① 세법 #16 상증령 §49① 단서 평가기간 밖 감정가액(대법원 2026.7~9월 2024두56641·2025두33867·2024두63625·2026두30892 등 15건 안팎, 국세 출처 사건명만) ② 경매 #27 세무 파급 — 무허가 증축 옥탑의 층수 산입과 1세대1주택 고가주택 판정(대법원 2026.8.21. 2026두30944 심리불속행, 수원고법 2025누981, 의정부지법 2025구단5225 — 결론 방향 미확인). 판결요지 원문 확보 후 등재.
 
 ## 세법 목록
 
 | # | 쟁점 | 카테고리 | 파일 | 상태 | 갱신일 |
 |---|------|---------|------|------|--------|
-| 0 | 세율·조문 확인 로그(auction-tax2 엔진 연계 — 조문 재질문 시 API 전에 먼저 볼 것) | 공통 | [00-verification-log.md](tax/00-verification-log.md) | 운영 중 | 2026-08-16 |
+| 0 | 세율·조문 확인 로그(auction-tax2 엔진 연계 — 조문 재질문 시 API 전에 먼저 볼 것) | 공통 | [00-verification-log.md](tax/00-verification-log.md) | 운영 중 | 2026-12-22 |
 | 1 | 다주택자 취득세 중과(조정대상지역·법인) | 취득세 | [01-chwideukse-jungwa.md](tax/01-chwideukse-jungwa.md) | 완료 (일시적 2주택 조정→조정 2년 정정, 영 §28의5① 2026.10.01 시행본) | 2026-11-16 |
 | 2 | 주택 수 산정 기준(분양권·입주권·오피스텔) | 취득세 | [02-jutaeksu-sanjeong.md](tax/02-jutaeksu-sanjeong.md) | 완료 (8·13 소형신축 특례 연장 발표 노트 — 시행령 개정 추적 중) | 2026-09-27 |
 | 3 | 생애최초 취득세 감면 요건 | 취득세 | [03-saengaechoicho-gammyeon.md](tax/03-saengaechoicho-gammyeon.md) | 완료 | 2026-09-27 |
 | 4 | 경매·공매 낙찰의 취득세 과세표준·유상취득 판단 | 취득세 | [04-gyeongmae-chwideukse.md](tax/04-gyeongmae-chwideukse.md) | 완료 | 2026-08-10 |
-| 5 | 종부세 1세대1주택 특례(12억 공제·세액공제) | 재산세·종부세 | [05-jongbuse-1sedae1jutaek.md](tax/05-jongbuse-1sedae1jutaek.md) | 완료 | 2026-08-10 |
-| 6 | 종부세 합산배제 임대주택 요건 | 재산세·종부세 | [06-jongbuse-imdaejutaek.md](tax/06-jongbuse-imdaejutaek.md) | 완료 | 2026-08-10 |
-| 7 | 부부공동명의 1주택 종부세 특례 | 재산세·종부세 | [07-bubugongdong-jongbuse.md](tax/07-bubugongdong-jongbuse.md) | 완료 | 2026-08-10 |
-| 8 | 주택임대소득 과세(분리과세·등록임대 감면) | 임대소득세 | [08-jutaek-imdaesodeuk.md](tax/08-jutaek-imdaesodeuk.md) | 완료 | 2026-08-10 |
-| 9 | 1세대1주택 양도세 비과세 요건(보유·거주기간, 12억) | 양도소득세 | [09-1sedae1jutaek-biguase.md](tax/09-1sedae1jutaek-biguase.md) | 완료 | 2026-08-10 |
-| 10 | 일시적 2주택 비과세 특례 | 양도소득세 | [10-ilsijeok-2jutaek.md](tax/10-ilsijeok-2jutaek.md) | 완료 | 2026-08-10 |
-| 11 | 다주택자 양도세 중과(조정대상지역·한시배제) | 양도소득세 | [11-yangdose-jungwa.md](tax/11-yangdose-jungwa.md) | 완료·인용검증 PASS ([검증서](tax/11-yangdose-jungwa_verification.md)) | 2026-08-10 |
-| 12 | 장기보유특별공제(1세대1주택 vs 일반) | 양도소득세 | [12-janggiboyu-teukbyeolgongje.md](tax/12-janggiboyu-teukbyeolgongje.md) | 완료 | 2026-08-10 |
-| 13 | 조합원 입주권 양도세 비과세·주택수 산정 | 양도소득세 | [13-ipjugwon-yangdose.md](tax/13-ipjugwon-yangdose.md) | 완료 · **상가 전환 입주권 절 추가(2026-08-13)** | 2026-08-10 (F항 2026-08-13) |
-| 14 | 분양권 양도세(단기중과·주택수 산입) | 양도소득세 | [14-bunyanggwon-yangdose.md](tax/14-bunyanggwon-yangdose.md) | 완료 | 2026-08-10 |
-| 15 | 상생임대인 특례 | 양도소득세 | [15-sangsaeng-imdaein.md](tax/15-sangsaeng-imdaein.md) | 완료 | 2026-08-10 |
+| 5 | 종부세 1세대1주택 특례(12억 공제·세액공제) | 재산세·종부세 | [05-jongbuse-1sedae1jutaek.md](tax/05-jongbuse-1sedae1jutaek.md) | 완료 | 2026-12-22 |
+| 6 | 종부세 합산배제 임대주택 요건 | 재산세·종부세 | [06-jongbuse-imdaejutaek.md](tax/06-jongbuse-imdaejutaek.md) | 완료 | 2026-12-22 |
+| 7 | 부부공동명의 1주택 종부세 특례 | 재산세·종부세 | [07-bubugongdong-jongbuse.md](tax/07-bubugongdong-jongbuse.md) | 완료 | 2026-12-22 |
+| 8 | 주택임대소득 과세(분리과세·등록임대 감면) | 임대소득세 | [08-jutaek-imdaesodeuk.md](tax/08-jutaek-imdaesodeuk.md) | 완료 | 2026-12-22 |
+| 9 | 1세대1주택 양도세 비과세 요건(보유·거주기간, 12억) | 양도소득세 | [09-1sedae1jutaek-biguase.md](tax/09-1sedae1jutaek-biguase.md) | 완료 | 2026-12-22 |
+| 10 | 일시적 2주택 비과세 특례 | 양도소득세 | [10-ilsijeok-2jutaek.md](tax/10-ilsijeok-2jutaek.md) | 완료 | 2026-12-22 |
+| 11 | 다주택자 양도세 중과(조정대상지역·한시배제) | 양도소득세 | [11-yangdose-jungwa.md](tax/11-yangdose-jungwa.md) | 완료·인용검증 PASS ([검증서](tax/11-yangdose-jungwa_verification.md)) | 2026-12-22 |
+| 12 | 장기보유특별공제(1세대1주택 vs 일반) | 양도소득세 | [12-janggiboyu-teukbyeolgongje.md](tax/12-janggiboyu-teukbyeolgongje.md) | 완료 | 2026-12-22 |
+| 13 | 조합원 입주권 양도세 비과세·주택수 산정 | 양도소득세 | [13-ipjugwon-yangdose.md](tax/13-ipjugwon-yangdose.md) | 완료 · **상가 전환 입주권 절 추가(2026-08-13)** | 2026-12-22 |
+| 14 | 분양권 양도세(단기중과·주택수 산입) | 양도소득세 | [14-bunyanggwon-yangdose.md](tax/14-bunyanggwon-yangdose.md) | 완료 | 2026-12-22 |
+| 15 | 상생임대인 특례 | 양도소득세 | [15-sangsaeng-imdaein.md](tax/15-sangsaeng-imdaein.md) | 완료 | 2026-12-22 |
 | 16 | 부동산 상속세 평가(시가·기준시가)와 공제 | 상속증여세 | [16-sangsokse-pyeongga.md](tax/16-sangsokse-pyeongga.md) | 완료 | 2026-08-10 |
 | 17 | 부담부증여 시 양도세·증여세 병행 과세 | 상속증여세 | [17-budambu-jeungyeo.md](tax/17-budambu-jeungyeo.md) | 완료 | 2026-08-10 |
-| 18 | 대체주택 양도세 비과세 특례(재건축·재개발) | 재개발재건축 특유 | [18-daechejutaek-biguase.md](tax/18-daechejutaek-biguase.md) | 완료 | 2026-08-10 |
-| 19 | 청산금 과세(수령 시 양도세, 납부 시 취득가 가산) | 재개발재건축 특유 | [19-cheongsangeum-guase.md](tax/19-cheongsangeum-guase.md) | 완료 | 2026-08-10 |
-| 20 | 매매사업자·법인의 부동산 양도 과세구조(비교과세·부가세) | 사업자·법인 | [20-maemaesaeopja-beobin.md](tax/20-maemaesaeopja-beobin.md) | 완료 | 2026-08-16 |
-| 21 | 매매사업자 재고주택의 주택수 산정(비과세 실질판정 vs 중과 명문포함) | 사업자·법인 | [21-maemae-jaego-jutaeksu.md](tax/21-maemae-jaego-jutaeksu.md) | 완료 | 2026-08-16 |
+| 18 | 대체주택 양도세 비과세 특례(재건축·재개발) | 재개발재건축 특유 | [18-daechejutaek-biguase.md](tax/18-daechejutaek-biguase.md) | 완료 | 2026-12-22 |
+| 19 | 청산금 과세(수령 시 양도세, 납부 시 취득가 가산) | 재개발재건축 특유 | [19-cheongsangeum-guase.md](tax/19-cheongsangeum-guase.md) | 완료 | 2026-12-22 |
+| 20 | 매매사업자·법인의 부동산 양도 과세구조(비교과세·부가세) | 사업자·법인 | [20-maemaesaeopja-beobin.md](tax/20-maemaesaeopja-beobin.md) | 완료 | 2026-12-22 |
+| 21 | 매매사업자 재고주택의 주택수 산정(비과세 실질판정 vs 중과 명문포함) | 사업자·법인 | [21-maemae-jaego-jutaeksu.md](tax/21-maemae-jaego-jutaeksu.md) | 완료 | 2026-12-22 |
+| 22 | **2026.12 개정 총괄** — 연도별 중과·장기거주 소득공제·종부세 거주 기준·조특법·법인세 (**2027년 이후 양도·보유는 여기부터**) | 양도세·종부세 등 | [22-2026-12-gaejeong-chonggwal.md](tax/22-2026-12-gaejeong-chonggwal.md) | 완료 (2027년 시행령·지방세법 미공포 — 추적) | 2026-12-22 |
 
 ## 재개발·재건축 목록
 

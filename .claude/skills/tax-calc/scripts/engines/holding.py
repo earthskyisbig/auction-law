@@ -12,8 +12,16 @@
   prev_year_total_tax: int|null — 직전년도 총세액상당액(세부담상한 150%)
   exclusion_prices: [int, ...] — 합산배제 주택 공시가격(등록임대 등 — 합산에서 제외)
 
+  tax_year: int|null — 과세연도(미입력 시 올해). 2027·2028년부터 공제·세율이 다르다(법률 제22153호)
+  resident_official_price: int|null — 납세자가 거주하는 주택의 공시가격(0=어디에도 거주 안 함) [2027~]
+  residence_years: int|null — 거주기간별 세액공제 [2027~]
+  is_joint_one_house: bool — 부부 공동명의 1주택(특례 미신청 시 인별 9억/6억 공제) [2027~]
+  any_regulated: bool — 조정대상지역 주택 보유 여부(공정시장가액비율 가정) [2028~]
+
 과세기준일: 매년 6월 1일 소유자(잔금일 vs 등기접수일 중 빠른 날).
 """
+from datetime import date
+
 from .common import Result, load_rules, progressive_cumulative, fmt_won, track_rule
 
 
@@ -40,6 +48,12 @@ def calculate(facts):
     pt = rules["property_tax"]
     ct = rules["cret"]
     track_rule(res, pt)
+    year = int(h.get("tax_year") or date.today().year)
+    if year >= 2027:
+        by = rules["cret_by_year"]
+        ct = {**ct, **by["2027" if year == 2027 else "2028"]}
+        res.warn(by["fmv_note"])
+    res.step("적용 과세연도", "{}년".format(year), ct["basis"], "과세기준일 6월 1일")
     track_rule(res, ct)
 
     prices = [int(p) for p in h.get("official_prices", [])]
@@ -54,7 +68,9 @@ def calculate(facts):
     edu_sum = 0
     for i, price in enumerate(prices):
         if one_house and not corp:
-            ratio = _ratio_for_price(price, pt["fair_market_ratio_one_house"])
+            # 43~45% 특례는 '2026년도 성립분' 한정 문언 — 연장 개정 전까지 2027년은 본문 60%
+            ratio = (_ratio_for_price(price, pt["fair_market_ratio_one_house"]) if year <= 2026
+                     else pt["fair_market_ratio_default"])
         else:
             ratio = pt["fair_market_ratio_default"]
         base = int(price * ratio)
@@ -79,9 +95,28 @@ def calculate(facts):
         res.warn("합산배제 주택 {}건은 종부세 합산에서 제외 처리 — 9.16~9.30 합산배제 신고 요건(시행령 §3⑨) 확인 필요.".format(len(excl)))
     total_price = sum(prices)
 
+    resident = h.get("resident_official_price")
+    if year >= 2027 and not corp and resident is None:
+        res.warn("거주주택 공시가격(resident_official_price) 미입력 — 비거주로 보아 공제를 작게(세액을 크게) 계산했다.")
+    single = one_house or h.get("joint_special_applied")
     if corp:
         deduction = ct["deduction_corporation"]
         ded_label = "법인 0원"
+    elif year >= 2027:
+        who = "resident" if resident else "non_resident"
+        ko = "거주" if resident else "비거주"
+        if single:
+            deduction = ct["deduction_one_house"][who]
+            ded_label = "1세대1주택자 {} {}억".format(ko, deduction // 10 ** 8)
+        elif h.get("is_joint_one_house"):
+            deduction = ct["deduction_joint"][who]
+            ded_label = "공동명의 1주택 {} 인별 {}억".format(ko, deduction // 10 ** 8)
+            res.warn("공동명의 1주택은 각자 납세 합산액과 1인 납세 세액 중 적은 금액으로 부과할 수 있다(§10의2②) — joint_special_applied로도 계산해 비교할 것.")
+        else:
+            d = ct["deduction_other"]
+            part = min((resident or 0) / total_price, 1)
+            deduction = int(d["base"] + d["resident_part"] * part)
+            ded_label = "4억+5억×거주주택 비중 {:.0%}".format(part)
     elif one_house or h.get("joint_special_applied"):
         deduction = ct["deduction_one_house_single"]
         ded_label = "1세대1주택자 12억" + ("(부부공동명의 특례 신청)" if h.get("joint_special_applied") else "")
@@ -92,10 +127,15 @@ def calculate(facts):
         ded_label = "일반 9억(인별)"
 
     cret_base = max(total_price - deduction, 0)
-    cret_base = int(cret_base * ct["fair_market_ratio"])
+    count = int(h.get("house_count", len(prices)))
+    fmv = ct["fair_market_ratio"]
+    if (year >= 2027 and not single and not h.get("is_joint_one_house")
+            and (count >= 3 or h.get("any_regulated"))):
+        fmv = ct["fair_market_ratio_multi"]
+    cret_base = int(round(cret_base * fmv))  # 부동소수 오차로 1원 깎이지 않게
     res.step("종부세 과세표준", fmt_won(cret_base), ct["basis"],
-             "(공시합산 {} − 공제 {} [{}]) × 공정시장가액비율 60%".format(
-                 fmt_won(total_price), fmt_won(deduction), ded_label))
+             "(공시합산 {} − 공제 {} [{}]) × 공정시장가액비율 {:.0%}".format(
+                 fmt_won(total_price), fmt_won(deduction), ded_label, fmv))
 
     if cret_base <= 0:
         res.total = prop_total
@@ -104,7 +144,6 @@ def calculate(facts):
         res.extra = {"재산세": prop_total, "종부세": 0}
         return res
 
-    count = int(h.get("house_count", len(prices)))
     if corp:
         rate = ct["corporation_ge3"] if count >= 3 else ct["corporation_le2"]
         raw = int(cret_base * rate)
@@ -128,12 +167,20 @@ def calculate(facts):
     if (one_house or h.get("joint_special_applied")) and not corp:
         age_credit = _pick(h.get("owner_age") or 0, ct["age_credit"])
         hold_credit = _pick(h.get("holding_years") or 0, ct["holding_credit"])
+        if year >= 2027:  # 거주기간 기준. 2027년만 보유기간 공제와 비교해 큰 쪽(§9⑨)
+            hold_credit = max(hold_credit, _pick(h.get("residence_years") or 0, ct["residence_credit"]))
         credit_rate = min(age_credit + hold_credit, ct["credit_cap"])
         if credit_rate > 0:
             res.step("1세대1주택 세액공제", "-{:.0f}%".format(credit_rate * 100), ct["basis"],
-                     "고령자 {:.0f}% + 장기보유 {:.0f}% (합산 한도 80%)".format(age_credit * 100, hold_credit * 100))
+                     "고령자 {:.0f}% + {} {:.0f}% (합산 한도 80%)".format(
+                         age_credit * 100, "장기보유" if year <= 2026 else "장기거주(2027년은 보유와 비교)", hold_credit * 100))
         res.warn("세액공제는 거주자 한정(비거주자 배제 — 조심2009서2720). §8④ 의제 1주택(상속·지방저가 등)은 해당분 산출세액이 공제 기초에서 제외된다.")
-    cret_tax = int(after * (1 - credit_rate))
+    credit = after * credit_rate
+    cap_amt = ct.get("credit_amount_cap")
+    if cap_amt and credit > cap_amt:
+        credit = cap_amt
+        res.step("세액공제 한도", "-" + fmt_won(cap_amt), ct["basis"], "§9⑤ 단서 — {}년 공제액 상한".format(year))
+    cret_tax = int(after - credit)
 
     # 세부담상한 150%
     prev = h.get("prev_year_total_tax")

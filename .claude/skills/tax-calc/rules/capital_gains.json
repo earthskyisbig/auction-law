@@ -17,6 +17,8 @@
     "house_1_to_2y": 0.6,
     "presale_under_1y": 0.7,
     "presale_over_1y": 0.6,
+    "other_under_1y": 0.5,
+    "other_1_to_2y": 0.4,
     "comparison_rule": "중과 대상이 보유 2년 미만이면 중과 산출세액 vs 단기세율 산출세액 중 큰 세액 (§104⑦ 후단)",
     "basis": "소득세법 §104①2호·3호 (MST 280405/JO 010400)",
     "verified": "law-api 원문 확인 (wiki/tax/11·13, 2026-08-10 · 재확인 2026-08-16) — 1년 미만 50%(주택·입주권·분양권 70%), 1~2년 40%(주택·입주권·분양권 60%), 분양권 1년 이상 60%"
@@ -92,6 +94,10 @@
     "basis": "소득세법 §104①10호·③(정의) · §103①1호 단서(기본공제 배제) · §91①",
     "verified": "law-api 원문 확인 (2026-08-16) — 양도소득 과세표준의 100분의 70. 기본공제 배제(§103①1호 단서 원문 확인). 장특공·비과세 배제 (wiki/tax/12)"
   },
+  "heavy_relief": {"name": "다주택 중과 한시 완화", "periods": [{"from": "2027-01-01", "to": "2027-12-31", "surcharge_2house": 0.05, "surcharge_3plus": 0.1}, {"from": "2028-01-01", "to": "2028-12-31", "surcharge_2house": 0.1, "surcharge_3plus": 0.15}], "sale_2026": {"from": "2026-05-10", "to": "2026-12-31", "filing_from": "2027-01-01", "surcharge_2house": 0.05, "surcharge_3plus": 0.1}, "assumed_min_holding_years": 2, "basis": "소득세법 §104⑧·⑨ · 부칙 <제22151호> §14", "verified": "law-api 원문 확인 (2026-12-22, 법률 제22151호 개정문·부칙·표 원본, MST 292829) — 대상 주택 범위는 대통령령 위임(미공포), 보유 2년 이상은 보도 기준 가정"},
+  "residence_deduction": {"name": "주택 장기거주 소득공제", "from": "2028-01-01", "min_holding_years": 3, "min_residence_years": 2, "2028": {"cap_amount": 2000000000, "table1": {"hold_per_year": 0.01, "hold_cap": 0.15, "reside_per_year": 0.02, "reside_cap": 0.3, "mode": "max"}, "table2": {"hold_per_year": 0.02, "hold_cap": 0.2, "reside_per_year": 0.06, "reside_cap": 0.6, "mode": "sum"}}, "2029": {"cap_amount": 1000000000, "table1": {"hold_per_year": 0, "hold_cap": 0, "reside_per_year": 0.02, "reside_cap": 0.3, "mode": "max"}, "table2": {"hold_per_year": 0, "hold_cap": 0, "reside_per_year": 0.08, "reside_cap": 0.8, "mode": "sum"}}, "basis": "소득세법 §95②·④·⑤ (2028.1.1 이후 양도)", "verified": "law-api 원문 확인 (2026-12-22, 법률 제22151호 개정문·부칙·표 원본, MST 292829) — 1세대1주택 범위·부득이한 비거주 인정(최대 4년)은 대통령령 위임"},
+  "long_residence_basic_deduction": {"name": "장기거주주택 기본공제", "from": "2027-01-01", "amount": 25000000, "min_residence_years": 10, "price_cap": 3000000000, "basis": "소득세법 §103① 단서", "verified": "law-api 원문 확인 (2026-12-22, 법률 제22151호 개정문·부칙·표 원본, MST 292829) — 특수관계인 양도 제외, 공유는 지분 안분(부부 공유 제외)"},
+  "temporary_2house_regulated": {"name": "일시적 2주택 처분기한(신규 취득일 현재 두 주택 모두 조정대상지역)", "disposal_years": 2, "new_acquired_from": "2026-08-04", "transfer_from": "2026-10-01", "basis": "소득세법 시행령 §155① · 부칙 <제36737호>", "verified": "law-api 원문 확인 (2026-12-22, 대통령령 제36737호, MST 290841) — 2026.8.3 이전 취득·계약금 지급분과 조정지역 공고일 이전 취득·계약분은 종전 3년"},
   "local_income_tax_ratio": 0.1,
   "filing_deadline": "양도일이 속한 달의 말일부터 2개월 이내 예정신고 (소득세법 §105 — 참고값, 미조회)"
 }

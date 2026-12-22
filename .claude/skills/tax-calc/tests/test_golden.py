@@ -278,7 +278,7 @@ class TestCapitalGains(unittest.TestCase):
 class TestHolding(unittest.TestCase):
     def test_one_house_12eok_no_cret(self):
         # 1세대1주택 공시 12억 → 종부세 과표 0
-        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL",
+        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL", "tax_year": 2026,
                                            "official_prices": [1200000000], "house_count": 1,
                                            "is_one_household_one_house": True}})
         self.assertEqual(r.extra["종부세"], 0)
@@ -286,7 +286,7 @@ class TestHolding(unittest.TestCase):
 
     def test_one_house_18eok_credit(self):
         # 공시 18억 1주택: 과표 (18−12)×0.6 = 3.6억 → 150만 + 0.6억×0.7% = 192만(공제 전)
-        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL",
+        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL", "tax_year": 2026,
                                            "official_prices": [1800000000], "house_count": 1,
                                            "is_one_household_one_house": True,
                                            "owner_age": 65, "holding_years": 8}})
@@ -297,7 +297,7 @@ class TestHolding(unittest.TestCase):
     def test_three_houses_30eok(self):
         # 3주택 합산 30억: 과표 (30−9)×0.6 = 12.6억 → 3주택 세율표
         # 960만(12억까지) + 0.6억×2.0% = 1,080만 (재산세액 공제 전)
-        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL",
+        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL", "tax_year": 2026,
                                            "official_prices": [1000000000, 1000000000, 1000000000],
                                            "house_count": 3,
                                            "is_one_household_one_house": False}})
@@ -305,11 +305,107 @@ class TestHolding(unittest.TestCase):
 
     def test_credit_cap_80(self):
         # 고령 70세(40%) + 장기 15년(50%) = 90% → 한도 80%
-        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL",
+        r = holding.calculate({"holding": {"taxpayer": "INDIVIDUAL", "tax_year": 2026,
                                            "official_prices": [2000000000], "house_count": 1,
                                            "is_one_household_one_house": True,
                                            "owner_age": 72, "holding_years": 16}})
         self.assertAlmostEqual(r.extra["세액공제율"], 0.80)
+
+
+class TestRules2027(unittest.TestCase):
+    """2026.12.22 공포 소득세법 제22151호·종부세법 제22153호, 2026.10.1 시행 영 제36737호 — 수기 검산."""
+
+    def cg(self, **kw):
+        # 과표 9,750만 기준: 5억 양도 − 4억 취득 − 250만 → 기본세액 1,868.5만
+        f = {"asset_type": "HOUSE", "transfer_date": "2027-06-01", "holding_years": 3,
+             "transfer_price": 500000000, "acquisition_price": 400000000, "residence_years": 0,
+             "regulated_at_transfer": True, "household_house_count": 2,
+             "special_case": {"type": "NONE"}}
+        f.update(kw)
+        return capital_gains.calculate({"capital_gains": f}).extra
+
+    def one(self, **kw):
+        # 20억 양도·차익 10억 → 과세차익 4억
+        f = dict(transfer_price=2000000000, acquisition_price=1000000000, holding_years=10,
+                 residence_years=10, household_house_count=1)
+        f.update(kw)
+        return self.cg(**f)
+
+    def test_heavy_relief_by_year(self):
+        for day, count, tax in [("2026-12-31", 2, 38185000), ("2027-06-01", 2, 23560000),
+                                ("2027-06-01", 3, 28435000), ("2028-06-01", 2, 28435000),
+                                ("2028-06-01", 3, 33310000), ("2029-01-01", 2, 38185000)]:
+            r = self.cg(transfer_date=day, household_house_count=count)
+            self.assertAlmostEqual(r["산출세액"], tax, delta=1, msg=day)
+            self.assertEqual(r["장특공률"], 0.0)
+
+    def test_heavy_2026_sale_filed_2027(self):
+        r = self.cg(transfer_date="2026-11-10", filing_date="2027-01-10")
+        self.assertAlmostEqual(r["산출세액"], 23560000, delta=1)
+
+    def test_residence_deduction_one_house(self):
+        self.assertEqual(self.one(transfer_date="2027-06-01")["산출세액"], 7440000)      # 80%·2,500만
+        self.assertEqual(self.one(transfer_date="2028-06-01", residence_years=5)["산출세액"], 55110000)
+        self.assertAlmostEqual(self.one(transfer_date="2029-06-01", residence_years=5)["장특공률"], 0.4)
+
+    def test_residence_deduction_non_resident(self):
+        kw = dict(regulated_at_transfer=False, holding_years=10)
+        self.assertAlmostEqual(self.cg(transfer_date="2027-12-31", **kw)["장특공률"], 0.20)
+        self.assertAlmostEqual(self.cg(transfer_date="2028-01-01", **kw)["장특공률"], 0.10)
+        self.assertAlmostEqual(self.cg(transfer_date="2029-01-01", **kw)["장특공률"], 0.0)
+
+    def test_residence_deduction_cap(self):
+        r = self.one(transfer_date="2029-06-01", transfer_price=10000000000)
+        self.assertEqual(r["장특공액"], 880000000)  # 한도 10억 × 88%(12억 초과 비율)
+
+    def temp2(self, trf, new="2026-09-01", **sc):
+        return capital_gains.calculate({"capital_gains": {
+            "asset_type": "HOUSE", "transfer_date": trf, "acquisition_date": "2019-05-10",
+            "transfer_price": 1000000000, "acquisition_price": 600000000, "residence_years": 3,
+            "acquired_in_regulated_area": True, "regulated_at_transfer": True, "household_house_count": 2,
+            "special_case": {"type": "TEMPORARY_2HOUSE", "selling_prior_house": True,
+                             "prior_house_acquisition_date": "2019-05-10",
+                             "new_house_acquisition_date": new, **sc}}})
+
+    def test_temporary_2house_two_years(self):
+        both = {"both_regulated_at_new_acquisition": True}
+        self.assertEqual(self.temp2("2028-09-01", **both).total, 0)               # 2년 되는 날
+        self.assertGreater(self.temp2("2028-09-02", **both).total, 0)             # 2년 경과
+        self.assertEqual(self.temp2("2029-09-01", both_regulated_at_new_acquisition=False).total, 0)
+        self.assertEqual(self.temp2("2029-08-03", new="2026-08-03", **both).total, 0)  # 8.3 이전 취득 3년
+        self.assertEqual(self.temp2("2029-09-01", contract_before_rule=True, **both).total, 0)
+        self.assertTrue(any("2년" in w for w in self.temp2("2028-09-01").warnings))
+
+    def test_other_asset_short_term(self):
+        r = self.cg(asset_type="OTHER", holding_years=1, regulated_at_transfer=False)
+        self.assertEqual(r["산출세액"], 39000000)  # 9,750만 × 40%
+
+    def hold(self, year, prices, **kw):
+        return holding.calculate({"holding": {"taxpayer": "INDIVIDUAL", "tax_year": year,
+                                              "official_prices": prices, **kw}})
+
+    def test_cret_base_by_residence(self):
+        one = dict(is_one_household_one_house=True)
+        self.assertEqual(self.hold(2027, [2000000000], resident_official_price=2000000000, **one).extra["종부세과세표준"], 420000000)
+        self.assertEqual(self.hold(2027, [2000000000], resident_official_price=0, **one).extra["종부세과세표준"], 560000000)
+        two = [1000000000, 1000000000]
+        self.assertEqual(self.hold(2027, two, resident_official_price=1000000000).extra["종부세과세표준"], 945000000)
+        self.assertEqual(self.hold(2028, two, resident_official_price=1000000000, any_regulated=True).extra["종부세과세표준"], 1080000000)
+        self.assertEqual(self.hold(2027, [1000000000], is_joint_one_house=True, resident_official_price=1).extra["종부세과세표준"], 70000000)
+
+    def test_cret_credit(self):
+        kw = dict(is_one_household_one_house=True, resident_official_price=2000000000,
+                  owner_age=65, holding_years=16, residence_years=5)
+        # 2027: 고령 30 + max(거주5년 20, 보유15년 25) = 55% / 2028: 30 + 거주 20 = 50%
+        self.assertAlmostEqual(self.hold(2027, [2000000000], **kw).extra["세액공제율"], 0.55)
+        self.assertAlmostEqual(self.hold(2028, [2000000000], **kw).extra["세액공제율"], 0.50)
+
+    def test_cret_credit_amount_cap(self):
+        kw = dict(is_one_household_one_house=True, resident_official_price=6000000000,
+                  owner_age=72, residence_years=16)
+        for year, cap in ((2027, "8,000,000"), (2028, "6,000,000")):
+            steps = self.hold(year, [6000000000], **kw).steps
+            self.assertTrue(any(s["항목"] == "세액공제 한도" and cap in s["금액/값"] for s in steps))
 
 
 if __name__ == "__main__":
