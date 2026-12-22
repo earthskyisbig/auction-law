@@ -1,7 +1,7 @@
 # 검증 보고서 — wiki/redev/06-tugigwayeol-jaedangcheom-jehan.md
 
 **검증자**: citation-verifier (독립 2차 시야, 문서 내 ✓/⚠ 표시 무시하고 재판정)
-**검증일**: 2026-10-01 · **도구**: `law_api.py --no-cache` (LAW_OC=myung7788)
+**검증일**: 2026-10-01 · **도구**: `law_api.py --no-cache` (LAW_OC=<등록_OC>)
 **총평**: **FAIL** (✗ 1건 — 결론 핵심(§72⑥ 판정)에는 영향 없음, 주택공급규칙 §54 범위 과잉서술) / ⚠ 4건 한정·표기 보완 필요
 
 ## 판정표

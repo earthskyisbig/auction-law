@@ -2,7 +2,7 @@
 
 **검증 대상**: `C:\Users\m9938\auction-law\wiki\tax\11-yangdose-jungwa.md`
 **검증일**: 2026-08-10 · **검증자**: citation-verifier (독립 2차 시야)
-**검증 방법**: `law-api-query` / `scripts/law_api.py`, `--no-cache` 전량 적용, OC=myung7788
+**검증 방법**: `law-api-query` / `scripts/law_api.py`, `--no-cache` 전량 적용, OC=<등록_OC>
 **전제**: 대상 문서의 기존 ✓/✗/⚠ 표시는 참고만 하고 전부 처음부터 재판정했다.
 
 ## 총평: **PASS** (✗ 0건 / ✓ 20건 / ⚠ 9건 — ⚠는 모두 API 구조적 한계로, 문서가 이미 정확히 고지함)
@@ -159,7 +159,7 @@
 ## 7. 재조회 명령 로그 (재현용)
 
 ```bash
-export LAW_OC=myung7788
+export LAW_OC=<등록_OC>
 P=.claude/skills/law-api-query/scripts/law_api.py
 python $P --no-cache search --target law   --query "소득세법" --display 10
 python $P --no-cache body   --target law   --mst 280405 --jo 010400   # 제104조

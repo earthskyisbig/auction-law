@@ -53,7 +53,7 @@ python scripts/law_api.py search --target prec --query "관리처분계획" \
 
 ## 인증 (OC + IP) — 중요
 - `OC`는 open.law.go.kr에 등록한 **이메일 아이디(앞부분)**. 환경변수 `LAW_OC`로 지정.
-  - **이 프로젝트 등록 OC: `myung7788`** (myung7788@naver.com). PowerShell: `$env:LAW_OC="myung7788"`
+  - **등록 OC는 `.env`의 `LAW_OC`에만 둔다**(공개 저장소라 문서에 값을 적지 않는다). `law_api.py`가 `.env`를 읽는다.
 - **IP/도메인 등록 필수**: 이 API는 OC뿐 아니라 **요청을 보내는 서버의 공인 IP**도 검증한다.
   open.law.go.kr > 마이페이지 > OPEN API 신청/관리에서 **호출 IP를 등록**해야 통과한다.
   - 현재 IP 확인: `curl -s https://api.ipify.org`

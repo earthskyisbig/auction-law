@@ -7,7 +7,7 @@
 
 인증(OC):
   OC 파라미터는 open.law.go.kr 에 등록한 이메일의 '아이디 앞부분'이다.
-  (예: algo1744@gmail.com -> OC=algo1744)
+  (예: hong@example.com -> OC=hong)
   환경변수 LAW_OC 로 지정한다. 미지정 시 'test'(제한적 시험용)로 폴백한다.
   실사용 전 반드시 open.law.go.kr > OPEN API > 신청 에서 본인 OC를 등록할 것.
 
