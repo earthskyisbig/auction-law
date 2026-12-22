@@ -408,5 +408,21 @@ class TestRules2027(unittest.TestCase):
             self.assertTrue(any(s["항목"] == "세액공제 한도" and cap in s["금액/값"] for s in steps))
 
 
+class TestPropertyTaxCredit(unittest.TestCase):
+    """종부세법 시행령 §4의3① 재산세 공제 산식 — 2026년분 수기 검산."""
+
+    def jb(self, prices, one=False):
+        return holding.calculate({"holding": {
+            "taxpayer": "INDIVIDUAL", "official_prices": prices, "house_count": len(prices),
+            "is_one_household_one_house": one, "tax_year": 2026}}).extra["종부세"]
+
+    def test_two_houses_split(self):
+        # 10억×2: 산출 420만. 부과 재산세 177만×2=354만, 분자 95.4만, 합산 표준세액 417만 → 공제 809,871
+        self.assertAlmostEqual(self.jb([1000000000] * 2), 4200000 - 809871, delta=1)
+
+    def test_one_house_unchanged(self):
+        self.assertEqual(self.jb([1500000000], one=True), 768000)  # 90만 − 13.2만
+
+
 if __name__ == "__main__":
     unittest.main()

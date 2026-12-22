@@ -64,6 +64,7 @@ def calculate(facts):
 
     # ── 재산세 (물건별 과세) — 참고값 ──────────────────────────
     prop_tax_sum = 0
+    prop_base_sum = 0
     city_sum = 0
     edu_sum = 0
     for i, price in enumerate(prices):
@@ -80,6 +81,7 @@ def calculate(facts):
         city = int(base * pt["city_area_rate"])
         edu = int(tax * pt["local_education_ratio"])
         prop_tax_sum += tax
+        prop_base_sum += base
         city_sum += city
         edu_sum += edu
         res.step("재산세 [주택{}] 과표 {} (공정비율 {:.0%}{})".format(
@@ -154,12 +156,17 @@ def calculate(facts):
         res.step("종부세 산출세액({}주택 세율표)".format("3+" if count >= 3 else "2이하"),
                  fmt_won(raw), ct["basis"], "조정대상지역 여부 무관(주택수 기준)")
 
-    # 재산세액 공제 (§9③) — 근사 산식
-    overlap_base = int(cret_base * pt["fair_market_ratio_default"])
-    overlap = min(progressive_cumulative(overlap_base, pt["brackets_standard"]), raw, prop_tax_sum)
-    res.step("재산세액 공제(중복분)", "-" + fmt_won(overlap), "종부세법 §9③",
-             "근사 산식 — 시행령 §4의2 정확 산식과 차이 가능")
-    res.warn("재산세액 공제는 근사 산식으로 계산 — 실제 고지세액은 시행령 §4의2 산식에 따라 다를 수 있다.")
+    # 재산세액 공제 (§9③·영 §4의3①) = 부과 재산세 합계 × (종부세 과표×재산세 공정비율의 표준세액) ÷ (주택 합산 표준세액)
+    # 집이 여러 채면 재산세는 채별로 낮은 누진구간을 타므로 분모(합산)가 부과액보다 커 공제가 줄어든다
+    overlap_base = int(round(cret_base * pt["fair_market_ratio_default"]))
+    numer = progressive_cumulative(overlap_base, pt["brackets_standard"])
+    denom = progressive_cumulative(prop_base_sum, pt["brackets_standard"])
+    overlap = min(int(round(prop_tax_sum * numer / denom)) if denom else 0, raw, prop_tax_sum)
+    res.step("재산세액 공제(중복분)", "-" + fmt_won(overlap), "종부세법 §9③·영 §4의3①",
+             "부과 재산세 {} × {} ÷ 합산 표준세액 {}".format(fmt_won(prop_tax_sum), fmt_won(numer), fmt_won(denom)))
+    res.warn("재산세액 공제는 재산세 과세표준상한(§110③)·세부담상한 미반영 재산세로 계산 — 고지서의 재산세 본세와 다르면 공제액도 달라진다.")
+    if one_house:
+        res.warn("1세대1주택 공제 산식의 공정시장가액비율은 60%로 계산 — 43~45% 특례 비율을 쓰면 공제가 줄어 세액이 늘 수 있다(확인 필요).")
     after = raw - overlap
 
     # 1세대1주택자 세액공제 (고령자 + 장기보유, 합산 80% 한도)
