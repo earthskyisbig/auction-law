@@ -176,6 +176,8 @@
 - `[NOT_FOUND]`(API 정상 응답, 결과 0건): `prec` "관리처분계획 분양"·"분양자격"·"조례 분양대상", `expc` "권리가액", `detc` "조합원 자격"·"권리산정기준일"·"토지등소유자".
 
 ## 관련 위키 항목
+- [08-gongyu-jibun-hapsan-sangsok.md](08-gongyu-jibun-hapsan-sangsok.md) — 공유지분·합산·상속
+- [09-jongjeonjasan-1plus1.md](09-jongjeonjasan-1plus1.md) — 종전자산평가·1+1
 - [01-sangga-johapwon-jagyeok.md](01-sangga-johapwon-jagyeok.md) — 조합원 자격
 - [03-hyeongeum-cheongsan-sangga.md](03-hyeongeum-cheongsan-sangga.md) — 분양대상 제외 시 현금청산
 - [04-tugigwayeol-sangga-yangdo.md](04-tugigwayeol-sangga-yangdo.md) — 투기과열지구 양도제한

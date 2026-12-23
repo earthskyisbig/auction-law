@@ -135,6 +135,7 @@
 - 현금청산 수령 자체는 소득세법 §88 1호의 유상이전으로 **양도소득세 과세대상**이다(보유 2년 이상이면 기본세율 6~45% + 장특공 표1). → [../tax/19-cheongsangeum-guase.md](../tax/19-cheongsangeum-guase.md)
 
 ## 관련 위키 항목
+- [10-bunyang-sincheong-ital-georae.md](10-bunyang-sincheong-ital-georae.md) — 이탈 경로별 지위 상실 시점·재가입
 - [02-sangga-apt-bunyang-jagyeok.md](02-sangga-apt-bunyang-jagyeok.md) — 분양대상 제외의 입구
 - [04-tugigwayeol-sangga-yangdo.md](04-tugigwayeol-sangga-yangdo.md) — §39③ 준용 현금청산
 - [../tax/19-cheongsangeum-guase.md](../tax/19-cheongsangeum-guase.md) — 청산금 과세

@@ -114,6 +114,8 @@
 - 조례 인용은 **서울특별시 기준**이다. 경기·인천 등 다른 시·도조례의 소유면적·취득일 판정 기준은 조회하지 않았다 — **확인 안 됨.**
 
 ## 관련 위키 항목
+- [07-damulgwonja-1sedae-johapwonsu.md](07-damulgwonja-1sedae-johapwonsu.md) — 다물권자·1세대의 조합원 수와 분양권 개수(2020두36724)
+- [10-bunyang-sincheong-ital-georae.md](10-bunyang-sincheong-ital-georae.md) — 분양신청 후 이탈·이전고시 전후 거래
 - [02-sangga-apt-bunyang-jagyeok.md](02-sangga-apt-bunyang-jagyeok.md) — 상가→아파트 분양자격
 - [04-tugigwayeol-sangga-yangdo.md](04-tugigwayeol-sangga-yangdo.md) — 투기과열지구 양도제한
 - [../auction/19-johapwon-jiwi-seunggye.md](../auction/19-johapwon-jiwi-seunggye.md) — 경매 취득 시 조합원 지위 승계
